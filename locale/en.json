@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "The Harness Companion",
+    "description": "Inspects The Harness behavior trees, blackboard state, dry-run paths, and bridges autonomous wakes into ACP sessions.",
+    "detail": "docs/DETAIL.md"
+  }
+}

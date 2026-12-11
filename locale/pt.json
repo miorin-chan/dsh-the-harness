@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Complemento The Harness",
+    "description": "Inspeciona árvores de comportamento, estado do blackboard e rotas dry-run do The Harness, ligando ativações autônomas às sessões ACP.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,5 @@
+# Activates the bundle. The Host half is inert; the Client half ships through
+# package.json `dsh.client` and carries The Harness Companion.
+- insert:
+    - id: dsh-the-harness
+      name: '@miorin/dsh-the-harness'

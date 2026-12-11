@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Компаньон The Harness",
+    "description": "Отображает деревья поведения, состояние доски и прогоны dry-run The Harness, связывая автономные пробуждения с сессиями ACP.",
+    "detail": "docs/DETAIL.md"
+  }
+}

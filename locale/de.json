@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "The Harness Begleiter",
+    "description": "Inspiziert The-Harness-Verhaltensbäume, Blackboard-Zustände und Dry-Run-Pfade und überbrückt autonome Weckläufe in ACP-Sitzungen.",
+    "detail": "docs/DETAIL.md"
+  }
+}

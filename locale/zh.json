@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "The Harness 行为树伴侣",
+    "description": "观测 The Harness 行为树、黑板状态与干跑路径，并将后台自主唤醒桥接至 ACP 会话。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}
