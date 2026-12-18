@@ -55,12 +55,18 @@ Check whether new behavior belongs in its own bundle.
 
 ## Reusing native DSH UI
 
-- Aim for either a thin native layer (preferring native DSH components, behavior,
-  theme tokens, and comparable layouts via supported slots, component factories,
-  or host-provided runtime modules) or a self-contained autonomous plugin with a minimal narrow DSH boundary,
-  rather than a fragile middle ground.
-- Preserve existing good user experience over code simplicity: do not force a native replacement
-  that degrades interaction details or visual quality merely to shrink code.
+In `default-workspace`, see “插件界面设计原则” in the workspace root's `AGENTS.local.md`.
+
+- Default to native DSH appearance and behavior for new and existing UI.
+  Start with the closest host screen and match its layout, spacing, control alignment, and feedback.
+  Prefer native components, icons, and theme tokens through supported slots,
+  component factories, or host-provided runtime modules.
+  Match host behavior when a custom control fills a gap.
+  Preserve existing interaction details and visual quality.
+- Only a general-purpose component that can run in another host
+  with minimal adaptation may use its own design internally.
+  Keep its DSH entry points and settings native, even when the core is self-contained.
+  Keep host integration small and avoid coupling custom code to private DSH internals.
 - Avoid statically copying or bundling upstream private source (such as `@deepseek-ai/*/src/*`)
   or forking large host components.
   Write only the code needed to fill genuine gaps in existing components and extension points,
@@ -108,6 +114,8 @@ Check whether new behavior belongs in its own bundle.
   locale JSON, and the other scaffold files.
 - Use a disposable profile for installation tests.
   Distinguish fixture results from observations in the UI.
+- For UI changes, compare the result with the reference screen in DSH, including light and dark themes,
+  narrow layouts, and keyboard interaction.
 - After a DSH upgrade, run the tests and verify the behavior in the running UI.
   Record what to verify.
 
