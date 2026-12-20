@@ -111,8 +111,9 @@ function createFakeAcpSessionsService(initial: FakeAcpConversation[]) {
         cancelling: false,
         updatedAt: Date.now(),
         revision: 1,
-        entries: c.entries as never,
+        createdAt: 1,
         configOptions: [],
+        pendingPermissionRequests: [],
       }
     },
     subscribe: listener => {
@@ -392,6 +393,53 @@ test('real cross-package E2E: AcpSessionManager + runAcpBridge + HarnessCompanio
   createMemoryStorage(ctx)
   ctx.provide('logger', { warn() {}, info() {}, debug() {}, error() {} })
 
+  const nativeLogs = new Map<string, { type: string; data: Record<string, unknown> }[]>()
+  const liveSessions = new Map<string, { id: string; cwd: string; events: { type: string; data: Record<string, unknown> }[]; append(batch: readonly unknown[]): { seq: number; type: string; data: Record<string, unknown> }[] }>()
+  const getOrCreateSession = (id: string, cwd: string) => {
+    let rec = liveSessions.get(id)
+    if (!rec) {
+      const events = nativeLogs.get(id) ?? []
+      nativeLogs.set(id, events)
+      rec = {
+        id,
+        cwd,
+        events,
+        append(batch) {
+          const added: { seq: number; type: string; data: Record<string, unknown> }[] = []
+          for (const item of batch) {
+            const [type, data] = item as [string, Record<string, unknown>]
+            const ev = { seq: events.length, type, data: structuredClone(data) }
+            events.push(ev)
+            added.push(ev)
+          }
+          return added
+        },
+      }
+      liveSessions.set(id, rec)
+    }
+    return rec
+  }
+  ctx.provide('sessionData', {
+    async create(id: string, meta: { cwd: string }) {
+      const session = getOrCreateSession(id, meta.cwd)
+      return { session, async flush() {}, async close() {} }
+    },
+    async open(id: string) {
+      const session = getOrCreateSession(id, tempRoot)
+      return { session, async flush() {}, async close() {} }
+    },
+  })
+  ctx.provide('sessions', {
+    get(id: string) { return liveSessions.get(id) },
+    prepare(data: { session: ReturnType<typeof getOrCreateSession> }) { return data.session },
+    enter(session: ReturnType<typeof getOrCreateSession>) {
+      liveSessions.set(session.id, session)
+      return () => { if (liveSessions.get(session.id) === session) liveSessions.delete(session.id) }
+    },
+    announce() {},
+    async flush() {},
+  })
+
   const adapter = new HarnessAdapter({
     env: { ...process.env, HARNESS_DATA: dataDir },
     httpRequest,
@@ -455,8 +503,23 @@ test('real cross-package E2E: AcpSessionManager + runAcpBridge + HarnessCompanio
   const afterPrompt = manager.conversation(convId)!
   assert.equal(afterPrompt.acpSessionId, 'e2e-run-1')
   assert.equal(afterPrompt.live, true)
-  assert.deepEqual(afterPrompt.entries.map(e => e.kind), ['user', 'assistant'])
-  assert.ok(afterPrompt.entries[1]?.kind === 'assistant' && afterPrompt.entries[1].text.includes('Hello from real AcpSessionManager'))
+  const firstEvents = nativeLogs.get(convId) ?? []
+  const assistantText = (ev: { type: string; data: Record<string, unknown> }) =>
+    ev.type === 'assistant/message'
+      ? ((ev.data.message as { content?: { type: string; text?: string }[] })?.content ?? [])
+          .filter(b => b.type === 'text')
+          .map(b => b.text ?? '')
+          .join('')
+      : ''
+  const userText = (ev: { type: string; data: Record<string, unknown> }) =>
+    ev.type === 'user/message'
+      ? ((ev.data.content as { type: string; text?: string }[] | undefined) ?? [])
+          .filter(b => b.type === 'text')
+          .map(b => b.text ?? '')
+          .join('')
+      : ''
+  assert.ok(firstEvents.some(ev => ev.type === 'user/message' && userText(ev).includes('hello harness')))
+  assert.ok(firstEvents.some(ev => assistantText(ev).includes('Hello from real AcpSessionManager')))
 
   // Companion inspector saw `x-harness/reflexes` forwarded in memory via `acpSessions.onExtension` without polluting entries.
   const snap = await bridge.getInspectorSnapshot({ conversationId: convId })
@@ -478,13 +541,15 @@ test('real cross-package E2E: AcpSessionManager + runAcpBridge + HarnessCompanio
 
   await waitUntil(() => {
     const conv = manager.conversation(convId)
+    const events = nativeLogs.get(convId) ?? []
     return conv !== undefined
       && conv.status === 'idle'
-      && conv.entries.some(e => e.kind === 'wake')
-      && conv.entries.some(e => e.kind === 'assistant' && e.text.includes('Inspected unexpected repo change'))
+      && events.some(e => e.type === 'user/message' && (e.data.source as { acpWake?: unknown })?.acpWake !== undefined)
+      && events.some(e => assistantText(e).includes('Inspected unexpected repo change'))
   })
-  const finalConv = manager.conversation(convId)!
-  assert.deepEqual(finalConv.entries.map(e => e.kind), ['user', 'assistant', 'wake', 'assistant'])
-  const wakeEntry = finalConv.entries[2]
-  assert.ok(wakeEntry?.kind === 'wake' && wakeEntry.source === 'the-harness:bt' && wakeEntry.trigger === 'repo_watch')
+  const finalEvents = nativeLogs.get(convId) ?? []
+  const wakeEvent = finalEvents.find(e => e.type === 'user/message' && (e.data.source as { acpWake?: { source?: string; trigger?: string } })?.acpWake !== undefined)
+  const wakeMeta = (wakeEvent?.data.source as { acpWake?: { source?: string; trigger?: string } } | undefined)?.acpWake
+  assert.equal(wakeMeta?.source, 'the-harness:bt')
+  assert.equal(wakeMeta?.trigger, 'repo_watch')
 })
