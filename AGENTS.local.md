@@ -107,7 +107,7 @@ In `default-workspace`, see “插件界面设计原则” in the workspace root
 
 ## Verification
 
-- Use `npm install` to install dependencies and build a source checkout.
+- Use `pnpm install --frozen-lockfile` to install dependencies and build a source checkout.
   Run `npm test` to build and test, and `npm run check` to verify types and the local build artifacts.
   `npm pack --dry-run --json` checks the built package.
 - From the workspace root, run `node tools/new-dsh-plugin/cli.mts --check plugins/<id>` to check the manifest,
