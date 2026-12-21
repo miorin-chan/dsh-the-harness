@@ -26,7 +26,7 @@ Check whether new behavior belongs in its own bundle.
 - Keep the plugin detail page short.
   Set `meta.title` and `meta.description` in `locale/*.json` for the DSH interface language.
   Use `meta.detail` in each locale to select a short, packaged Markdown document when needed.
-  Link to the guide with an absolute HTTPS URL and put usage entry points, compatibility, and installation steps there.
+  Link to the guide with an absolute HTTPS URL and put usage entry points and installation steps there.
   Add one localized preview when it helps explain the feature.
   Use DSH's detail page slots for interactive controls.
 

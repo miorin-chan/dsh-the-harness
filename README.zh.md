@@ -1,7 +1,6 @@
 # @miorin/dsh-the-harness（The Harness 行为树伴侣）
 
-面向 `EvolvingLMMs-Lab/the-harness`（`@lmmslab/harness` 0.87+）的 DeepSeek Harness（`>=0.2.3-alpha.4 <0.2.4-0`）
-独立伴侣插件。
+面向 `EvolvingLMMs-Lab/the-harness`（`@lmmslab/harness` 0.87+）的 DeepSeek Harness 独立伴侣插件。
 
 ## 用途与边界
 

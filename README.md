@@ -1,7 +1,6 @@
 # @miorin/dsh-the-harness
 
-Standalone companion plugin for `EvolvingLMMs-Lab/the-harness` (`@lmmslab/harness` 0.87+)
-in DeepSeek Harness (`>=0.2.3-alpha.4 <0.2.4-0`).
+Standalone companion plugin for `EvolvingLMMs-Lab/the-harness` (`@lmmslab/harness` 0.87+) in DeepSeek Harness.
 
 ## Purpose
 
