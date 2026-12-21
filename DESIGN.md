@@ -16,12 +16,11 @@
 
 ## 目标体验与边界
 
-- **独立单包，不纳入模块化改良计划（Atlas）**：
-  `dsh-atlas-runtime` 仅收敛厂商中立的多后端运行时桥接（`dsh-byo-service-hosts` 与 `dsh-acp-agents`）。
+- **独立单包，不纳入模块化改良计划（Atlas）目录**：
+  Atlas 的运行时分类仅覆盖厂商中立的多后端运行时桥接（`dsh-byo-service-hosts` 与 `dsh-acp-agents`）。
   本插件强绑定单一上游运行时（`the-harness` / Python 3.11+）且随上游协议演进迭代，
-  因此保持独立发布包 `@miorin/dsh-the-harness`，不加入任何 Atlas 聚合卡；
-  无论用户是独立安装 `dsh-acp-agents` 还是在 `dsh-atlas-runtime` 中启用它，
-  本插件均通过 Cordis 根服务（Host `acpSessions` 与 Client `acpActiveSession`）动态协同。
+  因此保持独立发布包 `@miorin/dsh-the-harness`，不加入 Atlas 独立插件目录；
+  本插件与独立的 `dsh-acp-agents` 通过 Cordis 根服务（Host `acpSessions` 与 Client `acpActiveSession`）动态协同。
 - **绝不重造聊天框**：不新增第二套聊天主舞台、消息渲染器或权限弹窗；多轮对话与审批全部复用 `@miorin/dsh-acp-agents`，
   本插件随包提供零外部依赖的 ACP v1 stdio 桥接脚本 `lib/acp-bridge.js`。
 - **双挂载位共享同一检查台**：

@@ -15,9 +15,9 @@ in DeepSeek Harness (`>=0.2.3-alpha.4 <0.2.4-0`).
 - **Dual native surfaces**: registers a native right-sidebar tab (`sidebar.right.pane.tab`)
   in regular DSH conversations and an opt-in companion drawer (`shell.overlay`) driven by `acpActiveSession`
   when viewing a Harness profile in `acp-sessions`.
-- **Standalone by design**: intentionally kept outside all Atlas (`dsh-atlas-*`) aggregate bundles
+- **Standalone by design**: intentionally kept outside the Atlas catalog
   because it targets a single upstream Python runtime while interoperating cleanly
-  with either standalone `@miorin/dsh-acp-agents` or `dsh-atlas-runtime`.
+  with standalone `@miorin/dsh-acp-agents`.
 
 ## Getting Started
 
