@@ -13,9 +13,8 @@
   并提供零副作用 0-Token 干跑与仅限人工确认的策略候选晋升/归档。
 - **原生与 ACP 双视图挂载**：在原生会话挂载右侧栏标签页（`sidebar.right.pane.tab`）；
   在 `acp-sessions` 主舞台聚焦至已配置的 Harness profile 时自动显示紧凑右上角胶囊与右侧检查抽屉，在其他会话零占位。
-- **独立发布，不纳入模块化改良计划（Atlas）**：本插件面向单一上游 Python 运行时，
-  保持独立安装；无论 `@miorin/dsh-acp-agents` 是单独安装还是在「运行时模块化改良计划」中启用，
-  均可经 Cordis `acpSessions` / `acpActiveSession` 自动联动。
+- **独立发布，不纳入模块化改良计划（Atlas）**：本插件面向单一上游 Python 运行时，保持独立安装；
+  启用 `@miorin/dsh-acp-agents` 后，可经 Cordis `acpSessions` / `acpActiveSession` 自动联动。
 
 ## 快速开始
 
