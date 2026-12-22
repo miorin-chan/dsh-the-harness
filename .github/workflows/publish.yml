@@ -1,0 +1,23 @@
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      dist-tag:
+        description: Optional npm dist-tag override (e.g. dsh-0.2.2)
+        required: false
+        type: string
+        default: 'dsh-0.3.0'
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    uses: miorin-chan/.github/.github/workflows/publish-dsh-plugin.yml@main
+    with:
+      dist-tag: ${{ inputs.dist-tag || 'dsh-0.3.0' }}
+    secrets: inherit
