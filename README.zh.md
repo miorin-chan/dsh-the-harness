@@ -9,7 +9,7 @@
   配合 `@miorin/dsh-acp-agents` 实现多轮对话、`session/load` 恢复、权限审批、`x-harness/*` 扩展帧透传、
   `teardownMode: 'detach'` 安全解绑与后台自主唤醒。
 - **行为树检查台与 0-Token 干跑沙盘**：汇总实时 `harness` 反射树（`spans.note("reflexes")`）、
-  工作区 `tree/*.json` 与 `SKILL.md` CDL（`achieves`/`check`）、黑板键值、活跃 Worker、学习库证据等级，
+  工作区 `tree/*.json` 与 `SKILL.md` CDL（`achieves`/`check`）、黑板键值、活跃 Worker、最近的唤醒和学习库证据等级，
   并提供零副作用 0-Token 干跑与仅限人工确认的策略候选晋升/归档。
 - **原生与 ACP 双视图挂载**：在原生会话挂载右侧栏标签页（`sidebar.right.pane.tab`）；
   在 `acp-sessions` 主舞台聚焦至已配置的 Harness profile 时自动显示紧凑右上角胶囊与右侧检查抽屉，在其他会话零占位。
