@@ -244,7 +244,8 @@ test('all 8 locale JSON files and UI dictionaries maintain exact key parity', ()
     }
     assert.ok(meta.meta?.title && meta.meta.title.trim().length > 0, `locale/${lang}.json title`)
     assert.ok(meta.meta?.description && meta.meta.description.trim().length > 0, `locale/${lang}.json description`)
-    assert.ok(meta.meta?.detail && meta.meta.detail.startsWith('docs/DETAIL'), `locale/${lang}.json detail`)
+    const detail = lang === 'en' ? 'docs/DETAIL.md' : lang === 'zh' ? 'docs/DETAIL.zh.md' : undefined
+    assert.equal(meta.meta?.detail, detail, `locale/${lang}.json detail`)
   }
 
   const enInspectorKeys = Object.keys(inspectorLabels.en).sort()

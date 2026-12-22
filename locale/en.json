@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "The Harness Companion",
-    "description": "Inspects The Harness behavior trees, blackboard state, dry-run paths, and bridges autonomous wakes into ACP sessions.",
+    "description": "Watch The Harness running on this computer: its behavior tree, state and dry runs, and hand its wake-ups to an ACP session. Requires The Harness.",
     "detail": "docs/DETAIL.md"
   }
 }

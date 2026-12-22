@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "The Harness コンパニオン",
-    "description": "The Harness のビヘイビアツリー、ブラックボード状態、ドライラン経路を可視化し、自律起動を ACP セッションへ橋渡しします。",
-    "detail": "docs/DETAIL.md"
+    "description": "このコンピューターで動く The Harness のビヘイビアツリー、状態、ドライランを確認し、自律起動を ACP セッションにつなげます。The Harness が別途必要です。"
   }
 }

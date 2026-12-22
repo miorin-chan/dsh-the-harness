@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "Compagnon The Harness",
-    "description": "Inspecte les arbres de comportement, l'état du tableau noir et les simulations dry-run de The Harness, et relie les réveils autonomes aux sessions ACP.",
-    "detail": "docs/DETAIL.md"
+    "description": "Suivez l’arbre de comportement, l’état et les simulations de The Harness sur cet ordinateur, et reliez ses réveils à une session ACP. Nécessite The Harness."
   }
 }

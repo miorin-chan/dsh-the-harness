@@ -23,12 +23,8 @@ Check whether new behavior belongs in its own bundle.
 - `CHANGELOG.md` records changes by version.
   Keep progress, schedules, and debugging notes in task records.
   Before closing a task, update the product design with approved decisions and link back to it.
-- Keep the plugin detail page short.
-  Set `meta.title` and `meta.description` in `locale/*.json` for the DSH interface language.
-  Use `meta.detail` in each locale to select a short, packaged Markdown document when needed.
-  Link to the guide with an absolute HTTPS URL and put usage entry points and installation steps there.
-  Add one localized preview when it helps explain the feature.
-  Use DSH's detail page slots for interactive controls.
+- Keep the plugin page to a short `meta.description` plus one image and a guide link in `docs/DETAIL.md` (English)
+  and `docs/DETAIL.zh.md` (Chinese); other locales fall back to English.
 
 ## Language
 

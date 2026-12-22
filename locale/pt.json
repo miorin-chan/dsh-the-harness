@@ -1,7 +1,6 @@
 {
   "meta": {
-    "title": "Complemento The Harness",
-    "description": "Inspeciona árvores de comportamento, estado do blackboard e rotas dry-run do The Harness, ligando ativações autônomas às sessões ACP.",
-    "detail": "docs/DETAIL.md"
+    "title": "Plug-in The Harness",
+    "description": "Acompanhe a árvore de comportamento, o estado e as simulações do The Harness neste computador e leve suas ativações a uma sessão ACP. Requer o The Harness."
   }
 }

@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "The Harness Begleiter",
-    "description": "Inspiziert The-Harness-Verhaltensbäume, Blackboard-Zustände und Dry-Run-Pfade und überbrückt autonome Weckläufe in ACP-Sitzungen.",
-    "detail": "docs/DETAIL.md"
+    "description": "Zeigt Verhaltensbaum, Zustand und Probeläufe von The Harness auf diesem Computer und leitet dessen Weckrufe an eine ACP-Sitzung weiter. Erfordert The Harness."
   }
 }
