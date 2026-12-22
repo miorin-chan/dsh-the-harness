@@ -3,8 +3,7 @@
 > This file is auto-generated and should be immutable. NEVER edit it by hand.
 
 Rules for assistant work in this project.
-Project-specific rules live in `AGENTS.local.md`, `README.md`, and the documents they link.
-Read them before starting, and let them take precedence within their scope.
+Read `AGENTS.local.md` before starting; it takes precedence over this file within its scope.
 Words `prefer` and `consider` mark defaults that allow task-specific judgment.
 Otherwise, follow the general guidelines stated below.
 
