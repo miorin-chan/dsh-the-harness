@@ -40,7 +40,7 @@
 
 | 场景 | 可观察结果 |
 | --- | --- |
-| 独立运行与动态协同 | 单独启用本插件时，详情页设置、原生右侧栏标签页与离线只读视图正常工作；随后启用独立版或聚合版 `dsh-acp-agents` 时自动建立 `acpSessions` / `acpActiveSession` 联动，停用任一方均干净释放资源且不报错。 |
+| 独立运行与动态协同 | 单独启用本插件时，详情页设置、原生右侧栏标签页与离线只读视图正常工作；随后启用 `dsh-acp-agents` 时自动建立 `acpSessions` / `acpActiveSession` 联动，停用任一方均干净释放资源且不报错。 |
 | 内置 ACP v1 桥接与解绑收尾 | 将 `dsh-acp-agents` profile 指向 `lib/acp-bridge.js`（`idleTimeoutMs: 0`、`teardownMode: 'detach'`）时，可完成 `initialize`、`session/new`、`session/load`、`session/prompt`、权限审批与 `x-harness/*` 扩展帧透传；`stdin` EOF 断开桥接时不关闭外部 Session Host 会话。 |
 | 后台自主 `wake` 入账与总停开关 | 当 Session Host 对已分离的 Harness 会话触发自主唤醒时，伴侣桥接通过 `beginAutonomousTurn` 写入 `kind: 'wake'` 轮次与流式回复；在检查台或设置页关闭唤醒桥接开关后，后台流立即停止不再触发新唤醒轮次。 |
 | 0-Token 干跑与上游降级 | 输入模拟 `{ event, facts }` 执行 Dry-Run，返回精确命中路径、预测原语与是否唤醒模型，不产生真实副作用与模型调用；当 Session Host 离线或返回 404 时降级为离线文件视图并展示启动指引，拒绝非回环 `host.json` 地址。 |
