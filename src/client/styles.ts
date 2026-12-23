@@ -69,6 +69,7 @@ export const HARNESS_STYLES = `
   gap: 4px;
   padding: 1px 6px;
   border-radius: 999px;
+  corner-shape: round;
   font-size: 11px;
   font-weight: 500;
   background: var(--dsw-alias-bg-layer-2, rgba(127, 127, 127, 0.1));
@@ -279,6 +280,7 @@ export const HARNESS_STYLES = `
   height: 28px;
   padding: 0 10px;
   border-radius: 999px;
+  corner-shape: round;
   border: 0.5px solid var(--dsw-alias-border-l2, rgba(127, 127, 127, 0.3));
   background: var(--dsw-alias-bg-layer-1, rgba(255, 255, 255, 0.92));
   color: var(--dsw-alias-label-primary, #1f2328);
