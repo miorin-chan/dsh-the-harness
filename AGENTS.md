@@ -26,6 +26,12 @@ Otherwise, follow the general guidelines stated below.
 - When changing validation or behavior with rejection cases, pair valid inputs with rejected counterparts.
   Assert the intended error and relevant failure invariants.
   Retain bug reproducers as regression tests.
+- Test each behavior once, at the lowest layer that can genuinely exhibit it.
+  Consumers of a shared package test only their own wiring and branches.
+- Keep a new test only if it fails without the change it covers and no other test catches that failure.
+  Before removing tests, confirm that the remaining suite still fails without the change.
+- Exercise effects and subscriptions in the real framework; do not hand-write a hook runner or scheduler.
+  Stateless stubs are fine for checking rendered output.
 - Before reporting a change as complete, run the project's documented build, lint, and test commands,
   and report any failures with their output.
 - Commit after each phase of work is done.
