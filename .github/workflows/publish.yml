@@ -7,7 +7,7 @@ on:
         description: Optional npm dist-tag override (e.g. dsh-0.2.2)
         required: false
         type: string
-        default: 'dsh-0.3.0'
+        default: 'dsh-0.4.0'
   push:
     tags: ['v*']
 
@@ -19,5 +19,5 @@ jobs:
   publish:
     uses: miorin-chan/.github/.github/workflows/publish-dsh-plugin.yml@main
     with:
-      dist-tag: ${{ inputs.dist-tag || 'dsh-0.3.0' }}
+      dist-tag: ${{ inputs.dist-tag || 'dsh-0.4.0' }}
     secrets: inherit
