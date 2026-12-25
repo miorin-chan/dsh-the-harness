@@ -5,3 +5,7 @@
 /scripts/build.mjs
 /scripts/sync-types.mjs
 *.tgz
+
+# Uncommitted local instruction overrides
+/AGENTS.local.md
+/CLAUDE.local.md
