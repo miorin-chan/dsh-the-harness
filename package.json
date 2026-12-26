@@ -1,6 +1,6 @@
 {
   "name": "@miorin/dsh-the-harness",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "Inspects The Harness behavior trees, blackboard state, dry-run paths, and bridges autonomous wakes into ACP sessions.",
   "type": "module",

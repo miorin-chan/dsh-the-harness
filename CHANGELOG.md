@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-12-26
+
+- Support the DSH 0.4.0 release line.
+- Keep badges and the status pill round.
+
 ## 0.1.0 — 2026-12-11
 
 - Initial standalone release of `@miorin/dsh-the-harness` (intentionally kept outside Atlas aggregate bundles).
