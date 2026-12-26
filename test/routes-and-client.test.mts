@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import vm from 'node:vm'
 import { Context } from '@deepseek-ai/cordis'
 import type { ConnectionFetchRoute } from '@deepseek-ai/dsh-client-connection'
 import { DomainFacility } from '@deepseek-ai/dsh-storage-domain'
-import type { AcpActiveSessionService, AcpActiveSessionSnapshot } from '@miorin/dsh-acp-agents/companion'
+import type { AcpActiveSessionSnapshot } from '@miorin/dsh-acp-agents/companion'
+import {
+  assertEightLocaleParity,
+  createObservableSource,
+  createTestContext,
+  loadClientBundle,
+} from '@miorin/dsh-plugin-test-kit'
 import React, { createElement, type ComponentType } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { HarnessCompanionBridge } from '../lib/companion-bridge.js'
@@ -21,8 +25,6 @@ import {
 import { registerHarnessRoutes } from '../lib/routes.js'
 import { HarnessSettingsStore } from '../lib/settings-store.js'
 import { inspectorLabels, settingsLabels } from '../src/client/locales.ts'
-
-const nodeRequire = createRequire(import.meta.url)
 
 function createMemoryStorage(ctx: Context) {
   const domains = new Map<string, { tables: Record<string, Record<string, unknown>>; global: unknown }>()
@@ -57,87 +59,15 @@ function createMemoryStorage(ctx: Context) {
   return { domains, facility }
 }
 
-function loadBuiltClientModule(): {
-  readonly inject: readonly string[]
-  readonly apply: (ctx: unknown) => void
-  readonly AcpCompanionOverlay: ComponentType<Record<string, unknown>>
-} {
-  const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-  const code = readFileSync(join(pkgRoot, 'client.js'), 'utf8')
-  const jsxRuntime = nodeRequire('react/jsx-runtime') as unknown
-
-  const primitivesStub = {
-    Button: (props: Record<string, unknown>) => createElement('button', {
-      type: 'button',
-      disabled: props.disabled,
-      onClick: props.onClick,
-      'aria-label': props['aria-label'],
-    }, props.children as React.ReactNode),
-    Input: (props: Record<string, unknown>) => createElement('input', {
-      id: props.id,
-      value: props.value,
-      placeholder: props.placeholder,
-      onChange: props.onChange,
-      onBlur: props.onBlur,
-    }),
-    Switch: (props: Record<string, unknown>) => createElement('input', {
-      type: 'checkbox',
-      'aria-label': props.label,
-      checked: Boolean(props.checked),
-      disabled: Boolean(props.disabled),
-      onChange: () => { (props.onChange as ((v: boolean) => void) | undefined)?.(!props.checked) },
-    }),
-    SegmentedControl: (props: Record<string, unknown>) => {
-      const options = (props.options as { value: string; label: string }[] | undefined) ?? []
-      return createElement(
-        'div',
-        { role: 'tablist', 'aria-label': props.label },
-        options.map(opt => createElement('button', {
-          key: opt.value,
-          type: 'button',
-          role: 'tab',
-          'aria-selected': opt.value === props.value,
-          onClick: () => { (props.onChange as ((v: string) => void) | undefined)?.(opt.value) },
-        }, opt.label)),
-      )
-    },
-    StateDot: (props: Record<string, unknown>) => createElement('span', { 'data-state-dot': props.state }),
-    IconCloseOutlineRegular: () => createElement('span', null, 'x'),
-    IconRefreshOutlineRegular: () => createElement('span', null, 'r'),
-  }
-
-  let loadedFactory: ((req: (id: string) => unknown) => Record<string, unknown>) | undefined
-  const sandbox = {
-    window: {
-      __ModuleLoader__: {
-        load(entry: { factory: (req: (id: string) => unknown) => Record<string, unknown> }) {
-          loadedFactory = entry.factory
-        },
-      },
-    },
-    console,
-    setTimeout,
-    clearTimeout,
-    AbortController,
-    URLSearchParams,
-    fetch: (...args: unknown[]) => (globalThis.fetch as (...a: unknown[]) => unknown)(...args),
-    EventSource: undefined,
-    navigator: globalThis.navigator,
-    document: undefined,
-  }
-  vm.runInNewContext(code, sandbox)
-  assert.ok(loadedFactory, 'client.js must register a __ModuleLoader__ factory')
-  const mod = loadedFactory(id => {
-    if (id === 'react') return React
-    if (id === 'react/jsx-runtime') return jsxRuntime
-    if (id === '@deepseek-ai/dsh-client-ui-primitives') return primitivesStub
-    throw new Error(`unexpected client external require: ${id}`)
-  })
-  return mod as unknown as {
+function loadBuiltClientModule() {
+  return loadClientBundle<{
     readonly inject: readonly string[]
     readonly apply: (ctx: unknown) => void
     readonly AcpCompanionOverlay: ComponentType<Record<string, unknown>>
-  }
+  }>(new URL('../client.js', import.meta.url), {
+    expectedId: '@miorin/dsh-the-harness',
+    react: React,
+  })
 }
 
 test('HTTP routes validate settings, dry-run, and governance payloads with paired valid & atomic HTTP 400 rejections', async t => {
@@ -248,12 +178,8 @@ test('all 8 locale JSON files and UI dictionaries maintain exact key parity', ()
     assert.equal(meta.meta?.detail, detail, `locale/${lang}.json detail`)
   }
 
-  const enInspectorKeys = Object.keys(inspectorLabels.en).sort()
-  const enSettingsKeys = Object.keys(settingsLabels.en).sort()
-  for (const lang of locales) {
-    assert.deepEqual(Object.keys(inspectorLabels[lang]).sort(), enInspectorKeys)
-    assert.deepEqual(Object.keys(settingsLabels[lang]).sort(), enSettingsKeys)
-  }
+  assertEightLocaleParity(inspectorLabels)
+  assertEightLocaleParity(settingsLabels)
 })
 
 test('built client.js registers detail settings, right-sidebar tab, and gates AcpCompanionOverlay to configured Harness profiles', async t => {
@@ -316,78 +242,41 @@ test('built client.js registers detail settings, right-sidebar tab, and gates Ac
     globals.fetch = prevFetch
   })
 
-  const clientMod = loadBuiltClientModule()
-  assert.deepEqual([...clientMod.inject], ['slots', 'locale'])
+  const loaded = loadBuiltClientModule()
+  assert.deepEqual([...loaded.plugin.inject], ['slots', 'locale'])
 
-  const registeredSlots = new Map<string, ComponentType<Record<string, unknown>>>()
-  const registeredLocales = new Set<string>()
   const registeredTabs = new Set<string>()
-  const effects: (() => void)[] = []
-
-  let activeSnapshot: AcpActiveSessionSnapshot = { panelActive: false, view: 'none' }
-  const snapshotListeners = new Set<() => void>()
-  const activeSessionService: AcpActiveSessionService = {
-    getSnapshot: () => activeSnapshot,
-    subscribe: fn => {
-      snapshotListeners.add(fn)
-      return () => { snapshotListeners.delete(fn) }
-    },
-  }
-  const emitSnapshot = (next: AcpActiveSessionSnapshot) => {
-    activeSnapshot = next
-    for (const fn of snapshotListeners) fn()
-  }
-
-  const fakeCtx = {
-    locale: {
-      register(ns: string) {
-        registeredLocales.add(ns)
-        return () => { registeredLocales.delete(ns) }
+  const activeSession = createObservableSource<AcpActiveSessionSnapshot>({ panelActive: false, view: 'none' })
+  const ctx = createTestContext({
+    services: {
+      sidebarRight: {},
+      sidebarRightTabs: {
+        register(def: { id: string }) {
+          registeredTabs.add(def.id)
+          return () => { registeredTabs.delete(def.id) }
+        },
       },
-      bind: () => (key: string) => key,
+      acpActiveSession: activeSession,
     },
-    slots: {
-      inject: (_name: string, register: () => () => void) => register(),
-      register(opts: { name: string; key?: string; id?: string }, component: ComponentType<Record<string, unknown>>) {
-        const key = `${opts.name}:${opts.key ?? opts.id ?? ''}`
-        registeredSlots.set(key, component)
-        return () => { registeredSlots.delete(key) }
-      },
-    },
-    effect(fn: () => () => void) {
-      effects.push(fn())
-    },
-    inject(deps: string[], fn: (scope: Record<string, unknown>) => void) {
-      if (deps.includes('sidebarRightTabs')) {
-        fn({
-          sidebarRightTabs: {
-            register(def: { id: string }) {
-              registeredTabs.add(def.id)
-              return () => { registeredTabs.delete(def.id) }
-            },
-          },
-          effect: (cb: () => () => void) => { effects.push(cb()) },
-        })
-      }
-      if (deps.includes('acpActiveSession')) {
-        fn({
-          acpActiveSession: activeSessionService,
-          effect: (cb: () => () => void) => { effects.push(cb()) },
-        })
-      }
-    },
-  }
+  })
+  t.after(async () => {
+    await ctx.dispose()
+  })
 
-  clientMod.apply(fakeCtx)
-  assert.equal(registeredLocales.has('dsh-the-harness'), true)
-  assert.equal(registeredLocales.has('dsh-the-harness-settings'), true)
+  loaded.plugin.apply(ctx)
+  assert.equal(ctx.locale.hasNamespace('dsh-the-harness'), true)
+  assert.equal(ctx.locale.hasNamespace('dsh-the-harness-settings'), true)
   assert.equal(registeredTabs.has('dsh-the-harness'), true)
-  assert.equal(registeredSlots.has('plugins.bundle.config:@miorin/dsh-the-harness'), true)
-  assert.equal(registeredSlots.has('sidebar.right.pane.tab:dsh-the-harness'), true)
-  assert.equal(registeredSlots.has('shell.overlay:dsh-the-harness-acp-inspector'), true)
+
+  const settingsEntry = ctx.slots.entries('plugins.bundle.config').find(e => e.options.key === '@miorin/dsh-the-harness')
+  const tabEntry = ctx.slots.entries('sidebar.right.pane.tab').find(e => e.options.key === 'dsh-the-harness')
+  const overlayEntry = ctx.slots.entries('shell.overlay').find(e => e.options.id === 'dsh-the-harness-acp-inspector')
+  assert.ok(settingsEntry, 'expected plugins.bundle.config slot entry')
+  assert.ok(tabEntry, 'expected sidebar.right.pane.tab slot entry')
+  assert.ok(overlayEntry, 'expected shell.overlay slot entry')
 
   // 1. Detail-page config returns null in summary view, renders controls in page view.
-  const SettingsComp = registeredSlots.get('plugins.bundle.config:@miorin/dsh-the-harness')!
+  const SettingsComp = settingsEntry.component
   let settingsTree!: ReactTestRenderer
   await act(async () => {
     settingsTree = create(createElement(SettingsComp, { view: 'summary', t: (k: string) => k }))
@@ -401,7 +290,7 @@ test('built client.js registers detail settings, right-sidebar tab, and gates Ac
 
   // 2. AcpCompanionOverlay renders nothing when panelActive:false or on unrelated profile ('codex'),
   //    and shows toggle pill + drawer when focused on 'the-harness'.
-  const OverlayComp = registeredSlots.get('shell.overlay:dsh-the-harness-acp-inspector')!
+  const OverlayComp = overlayEntry.component
   let overlayTree!: ReactTestRenderer
   await act(async () => {
     overlayTree = create(createElement(OverlayComp, {}))
@@ -409,12 +298,12 @@ test('built client.js registers detail settings, right-sidebar tab, and gates Ac
   assert.equal(overlayTree.toJSON(), null, 'must stay hidden when acp-sessions is inactive')
 
   await act(async () => {
-    emitSnapshot({ panelActive: true, view: 'conversation', conversationId: 'c1', profileId: 'codex', cwd: '/tmp', status: 'idle', live: true })
+    activeSession.set({ panelActive: true, view: 'conversation', conversationId: 'c1', profileId: 'codex', cwd: '/tmp', status: 'idle', live: true })
   })
   assert.equal(overlayTree.toJSON(), null, 'must stay hidden for unrelated ACP profile codex')
 
   await act(async () => {
-    emitSnapshot({ panelActive: true, view: 'conversation', conversationId: 'c2', profileId: 'the-harness', cwd: '/tmp', status: 'idle', live: true })
+    activeSession.set({ panelActive: true, view: 'conversation', conversationId: 'c2', profileId: 'the-harness', cwd: '/tmp', status: 'idle', live: true })
   })
   const pill = overlayTree.root.findByProps({ 'data-the-harness-overlay-pill': 'true' })
   assert.ok(pill, 'pill must appear when viewing a configured the-harness profile')
@@ -427,9 +316,8 @@ test('built client.js registers detail settings, right-sidebar tab, and gates Ac
   assert.ok(drawer, 'clicking pill must open the right-edge inspector drawer')
   await act(async () => { overlayTree.unmount() })
 
-  // 3. Disposing all effects cleans up every locale, tab, and slot registration.
-  for (const dispose of effects.reverse()) dispose()
-  assert.equal(registeredLocales.size, 0)
+  // 3. Disposing the context cleans up every locale, tab, slot, and subscription.
+  await ctx.dispose()
   assert.equal(registeredTabs.size, 0)
-  assert.equal(registeredSlots.size, 0)
+  ctx.assertClean([activeSession])
 })
