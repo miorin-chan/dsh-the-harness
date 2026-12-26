@@ -17,6 +17,7 @@ import type {} from '@deepseek-ai/dsh-working-directory'
 import type { AcpSessionsService } from '@miorin/dsh-acp-agents/companion'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { registerFetchRoute } from '@miorin/dsh-http-bridge/host'
 import { HarnessCompanionBridge } from '../lib/companion-bridge.js'
 import { HarnessAdapter } from '../lib/harness-adapter.js'
 import { registerHarnessRoutes } from '../lib/routes.js'
@@ -58,7 +59,31 @@ export function apply(ctx: Context): void {
   }, 'dsh-the-harness: host lifecycle')
 
   ctx.inject(['connection'], scope => {
-    scope.effect(() => registerHarnessRoutes(scope.connection, settings, bridge, ready), 'dsh-the-harness: routes')
+    scope.effect(() => {
+      const lifetime = new AbortController()
+      const bridgeDisposers: Array<() => Promise<void>> = []
+      const disposeRoutes = registerHarnessRoutes({
+        fetch: {
+          register(route) {
+            const dispose = registerFetchRoute(scope.connection, {
+              path: route.path,
+              methods: route.methods,
+              requestBody: route.requestBody,
+              description: `dsh-the-harness: ${route.path}`,
+              signal: lifetime.signal,
+              handle: request => route.fetch(request),
+            })
+            bridgeDisposers.push(dispose)
+            return () => { void dispose() }
+          },
+        },
+      }, settings, bridge, ready)
+      return async () => {
+        lifetime.abort()
+        disposeRoutes()
+        await Promise.allSettled(bridgeDisposers.map(dispose => dispose()))
+      }
+    }, 'dsh-the-harness: routes')
   })
 
   // Dynamically attach to `@miorin/dsh-acp-agents`'s Host companion service whenever active.

@@ -50,6 +50,9 @@ importers:
       '@miorin/dsh-acp-agents':
         specifier: 0.2.4
         version: 0.2.4
+      '@miorin/dsh-http-bridge':
+        specifier: 0.1.0
+        version: 0.1.0
       '@miorin/dsh-plugin-knobs-ui':
         specifier: 0.1.2
         version: 0.1.2(react@19.3.1)
@@ -442,6 +445,10 @@ packages:
     resolution: {integrity: sha512-UenIfOyYUHkEu5ka2/LPXg5O7LRYUyFvdCS/eDpk6lU3T9G6s9Mn1uRSk19bHvRje3frvapUESM7wFsLLnFxtQ==}
     engines: {dsh: '>=0.3.0-alpha.1 <0.3.1-0'}
 
+  '@miorin/dsh-http-bridge@0.1.0':
+    resolution: {integrity: sha512-02V5r4sP9oNd2WmQR5/uyxKd7ELdz9Uxl+L5OWKJ/TNdgC2UanCP/M84tb4YtSypHdslyPAENYVCMyljLRbv0g==}
+    engines: {node: ^22.18.0 || >=24.11.0}
+
   '@miorin/dsh-plugin-knobs-ui@0.1.2':
     resolution: {integrity: sha512-ghisGa5cmpLpTg5So1NgY+fFbb7KWAvzHmlJPlmK3Wv9RoYcUZ3XgemhhcZui115Cn7CD1nzIFkG21TtLN46Bw==}
     engines: {node: ^22.18.0 || >=24.11.0}
@@ -795,6 +802,8 @@ snapshots:
   '@miorin/dsh-acp-agents@0.2.4':
     dependencies:
       zod: 4.6.6
+
+  '@miorin/dsh-http-bridge@0.1.0': {}
 
   '@miorin/dsh-plugin-knobs-ui@0.1.2(react@19.3.1)':
     dependencies:

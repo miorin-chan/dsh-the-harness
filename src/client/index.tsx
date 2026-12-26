@@ -25,6 +25,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type { SidebarRightTabDefinition } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { SlotComponent } from '@deepseek-ai/dsh-client-ui-slots'
 import type { AcpActiveSessionService, AcpActiveSessionSnapshot } from '@miorin/dsh-acp-agents/companion'
+import { requestJsonResult } from '@miorin/dsh-http-bridge/client'
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
@@ -97,14 +98,14 @@ export function AcpCompanionOverlay({ activeSession, t, initialProfileIds }: Acp
     const controller = new AbortController()
     void (async () => {
       try {
-        const res = await fetch(HARNESS_SETTINGS_PATH, {
+        const res = await requestJsonResult(HARNESS_SETTINGS_PATH, {
           method: 'GET',
           headers: { Accept: 'application/json' },
           signal: controller.signal,
         })
         if (!res.ok) return
-        const body = (await res.json()) as { ok?: boolean; settings?: HarnessCompanionSettings }
-        if (body.ok && body.settings?.profileIds) setProfileIds(body.settings.profileIds)
+        const body = res.data as { ok?: boolean; settings?: HarnessCompanionSettings } | undefined
+        if (body?.ok && body.settings?.profileIds) setProfileIds(body.settings.profileIds)
       } catch {
         // Keep defaults if offline.
       }

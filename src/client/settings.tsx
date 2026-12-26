@@ -23,6 +23,7 @@ import {
   KnobRow,
   KnobsPanel,
 } from '@miorin/dsh-plugin-knobs-ui'
+import { requestJsonResult } from '@miorin/dsh-http-bridge/client'
 import {
   DEFAULT_POLL_INTERVAL_MS,
   DEFAULT_PROFILE_IDS,
@@ -64,12 +65,12 @@ export function HarnessSettingsPanel({ view, t }: SettingsProps) {
     void (async () => {
       try {
         const [setRes, statRes] = await Promise.all([
-          fetch(HARNESS_SETTINGS_PATH, { method: 'GET', headers: { Accept: 'application/json' }, signal: controller.signal }),
-          fetch(HARNESS_STATUS_PATH, { method: 'GET', headers: { Accept: 'application/json' }, signal: controller.signal }),
+          requestJsonResult(HARNESS_SETTINGS_PATH, { method: 'GET', headers: { Accept: 'application/json' }, signal: controller.signal }),
+          requestJsonResult(HARNESS_STATUS_PATH, { method: 'GET', headers: { Accept: 'application/json' }, signal: controller.signal }),
         ])
         if (setRes.ok) {
-          const data = (await setRes.json()) as { ok?: boolean; settings?: HarnessCompanionSettings }
-          if (data.ok && data.settings) {
+          const data = setRes.data as { ok?: boolean; settings?: HarnessCompanionSettings } | undefined
+          if (data?.ok && data.settings) {
             setSettings(data.settings)
             setCommandDraft(data.settings.harnessCommand)
             setProfilesDraft(data.settings.profileIds.join(', '))
@@ -77,8 +78,8 @@ export function HarnessSettingsPanel({ view, t }: SettingsProps) {
           }
         }
         if (statRes.ok) {
-          const data = (await statRes.json()) as { ok?: boolean; status?: HarnessHostStatus }
-          if (data.ok && data.status) setStatus(data.status)
+          const data = statRes.data as { ok?: boolean; status?: HarnessHostStatus } | undefined
+          if (data?.ok && data.status) setStatus(data.status)
         }
       } catch {
         // Ignore abort / offline error on unmount.
@@ -93,18 +94,18 @@ export function HarnessSettingsPanel({ view, t }: SettingsProps) {
     setSaving(true)
     setError(undefined)
     try {
-      const res = await fetch(HARNESS_SETTINGS_PATH, {
+      const res = await requestJsonResult(HARNESS_SETTINGS_PATH, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(patch),
+        headers: { Accept: 'application/json' },
+        json: patch,
       })
-      const data = (await res.json()) as {
+      const data = res.data as {
         ok?: boolean
         settings?: HarnessCompanionSettings
         error?: { message?: string }
-      }
-      if (!res.ok || !data.ok || !data.settings) {
-        setError(data.error?.message ?? t('saveError'))
+      } | undefined
+      if (!res.ok || !data?.ok || !data.settings) {
+        setError(data?.error?.message ?? t('saveError'))
         return
       }
       setSettings(data.settings)

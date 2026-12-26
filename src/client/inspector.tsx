@@ -18,6 +18,7 @@ import {
   StateDot,
   Switch,
 } from '@deepseek-ai/dsh-client-ui-primitives'
+import { requestJsonResult, subscribeSse } from '@miorin/dsh-http-bridge/client'
 import {
   HARNESS_DRY_RUN_PATH,
   HARNESS_EVENTS_PATH,
@@ -130,20 +131,20 @@ export function HarnessInspectorView({
   const [govMessage, setGovMessage] = useState<string | undefined>(undefined)
 
   const fetchSnapshot = useCallback(async (signal?: AbortSignal) => {
-    const params = new URLSearchParams()
-    if (cwd) params.set('cwd', cwd)
-    if (conversationId) params.set('conversationId', conversationId)
-    if (runId) params.set('runId', runId)
-    const qs = params.toString()
     try {
-      const res = await fetch(`${HARNESS_INSPECTOR_PATH}${qs ? `?${qs}` : ''}`, {
+      const res = await requestJsonResult(HARNESS_INSPECTOR_PATH, {
         method: 'GET',
+        query: {
+          cwd: cwd || undefined,
+          conversationId: conversationId || undefined,
+          runId: runId || undefined,
+        },
         headers: { Accept: 'application/json' },
         signal,
       })
       if (!res.ok) throw new Error(`HTTP ${String(res.status)}`)
-      const body = (await res.json()) as { ok?: boolean; snapshot?: HarnessInspectorSnapshot }
-      if (body.ok !== true || body.snapshot === undefined) throw new Error('Invalid snapshot payload')
+      const body = res.data as { ok?: boolean; snapshot?: HarnessInspectorSnapshot } | undefined
+      if (body?.ok !== true || body.snapshot === undefined) throw new Error('Invalid snapshot payload')
       setSnapshot(body.snapshot)
       setError(undefined)
     } catch (err) {
@@ -159,20 +160,17 @@ export function HarnessInspectorView({
     const controller = new AbortController()
     void fetchSnapshot(controller.signal)
 
-    let es: EventSource | undefined
-    if (typeof EventSource !== 'undefined') {
-      try {
-        es = new EventSource(HARNESS_EVENTS_PATH)
-        es.addEventListener('change', () => {
+    const subscription = subscribeSse(HARNESS_EVENTS_PATH, {
+      signal: controller.signal,
+      onEvent(event) {
+        if (event.event === 'change') {
           void fetchSnapshot(controller.signal)
-        })
-      } catch {
-        es = undefined
-      }
-    }
+        }
+      },
+    })
     return () => {
       controller.abort()
-      es?.close()
+      subscription.close()
     }
   }, [fetchSnapshot, initialSnapshot])
 
@@ -186,10 +184,10 @@ export function HarnessInspectorView({
 
   const handleToggleWakeBridge = useCallback(async (next: boolean) => {
     try {
-      const res = await fetch(HARNESS_GOVERNANCE_PATH, {
+      const res = await requestJsonResult(HARNESS_GOVERNANCE_PATH, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ action: 'setWakeBridge', enabled: next }),
+        headers: { Accept: 'application/json' },
+        json: { action: 'setWakeBridge', enabled: next },
       })
       if (!res.ok) throw new Error(`HTTP ${String(res.status)}`)
       await fetchSnapshot()
@@ -214,20 +212,20 @@ export function HarnessInspectorView({
     }
     setDryRunning(true)
     try {
-      const res = await fetch(HARNESS_DRY_RUN_PATH, {
+      const res = await requestJsonResult(HARNESS_DRY_RUN_PATH, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
+        headers: { Accept: 'application/json' },
+        json: {
           event: dryEvent.trim() || 'tick',
           facts: factsObj,
           ...cwd ? { cwd } : {},
           ...conversationId ? { conversationId } : {},
           ...runId ? { runId } : {},
-        }),
+        },
       })
-      const data = (await res.json()) as HarnessDryRunResult & { ok?: boolean; error?: { message?: string } }
-      if (!res.ok || data.ok !== true) {
-        setDryError(data.error?.message ?? `HTTP ${String(res.status)}`)
+      const data = res.data as (HarnessDryRunResult & { ok?: boolean; error?: { message?: string } }) | undefined
+      if (!res.ok || data?.ok !== true) {
+        setDryError(data?.error?.message ?? `HTTP ${String(res.status)}`)
         return
       }
       setDryResult(data)
@@ -243,14 +241,14 @@ export function HarnessInspectorView({
     if (!targetCwd) return
     setGovMessage(undefined)
     try {
-      const res = await fetch(HARNESS_GOVERNANCE_PATH, {
+      const res = await requestJsonResult(HARNESS_GOVERNANCE_PATH, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ action, cwd: targetCwd, candidateId }),
+        headers: { Accept: 'application/json' },
+        json: { action, cwd: targetCwd, candidateId },
       })
-      const body = (await res.json()) as { ok?: boolean; message?: string; error?: { message?: string } }
-      if (!res.ok || body.ok !== true) {
-        setGovMessage(body.error?.message ?? `HTTP ${String(res.status)}`)
+      const body = res.data as { ok?: boolean; message?: string; error?: { message?: string } } | undefined
+      if (!res.ok || body?.ok !== true) {
+        setGovMessage(body?.error?.message ?? `HTTP ${String(res.status)}`)
         return
       }
       setGovMessage(body.message)
